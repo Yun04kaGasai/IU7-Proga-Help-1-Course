@@ -1464,3 +1464,49 @@ int main(void)
 #### Внешние функции
 - Используются в других файлах программы.
 - Объявления этих функций должны быть вынесены в заголовочный файл.
+
+Заголовочные файлы
+
+## Ошибка двойного подключения
+```C
+// types.h
+typedef int count_t;
+// ...
+```
+
+```C
+// items.h
+#include "types.h"
+// ...
+```
+
+```C
+// items.c
+#include "types.h"
+#include "items.h"
+// ...
+```
+```
+gcc –std=c99 -Wall -Werror –pedantic -c items.c
+In file included from items.h:3:0,
+from items.c:4:
+types.h:3:13: error: redefinition of typedef 'count_t'
+In file included from items.c:3:0:
+types.h:3:13: note: previous declaration of 'count_t' was here
+```
+### Стандартный подход
+```C
+// types.h
+#ifndef TYPES_H__
+#define TYPES_H__
+typedef int count_t;
+// ...
+#endif // TYPES_H__
+```
+### Не стандартный подход
+```C
+// types.h
+#pragma once
+typedef int count_t;
+// ...
+```
